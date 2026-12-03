@@ -13,7 +13,7 @@ import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.RationalAtom;
 import io.flamemath.expr.RealAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class PowFunc implements FlameFunction {
 
@@ -34,9 +34,9 @@ public class PowFunc implements FlameFunction {
         // Integer base with rational exponent 1/2 → perfect square check
         if (base instanceof IntegerAtom baseInt
                 && exp instanceof RationalAtom r
-                && r.num() instanceof IntegerAtom rn && rn.value().isOne()
-                && r.denom() instanceof IntegerAtom rd && rd.value().equals(new FlameInt(2))) {
-            long val = baseInt.value().toLong();
+                && r.num() instanceof IntegerAtom rn && rn.value().equals(BigInteger.ONE)
+                && r.denom() instanceof IntegerAtom rd && rd.value().equals(BigInteger.valueOf(2))) {
+            long val = baseInt.value().longValueExact();
             long root = (long) Math.sqrt(val);
             if (root * root == val) {
                 return new IntegerAtom(root);
@@ -54,7 +54,7 @@ public class PowFunc implements FlameFunction {
             }
             // Negative integer exponent on integer base → RationalAtom
             if (base instanceof IntegerAtom baseInt && exp instanceof IntegerAtom && expLong < 0) {
-                FlameInt denom = baseInt.value().pow(-expLong);
+                BigInteger denom = baseInt.value().pow(Math.toIntExact(-expLong));
                 return new RationalAtom(IntegerAtom.ONE, new IntegerAtom(denom)).reduce();
             }
             // Negative integer exponent on real base → promote to real
@@ -66,7 +66,7 @@ public class PowFunc implements FlameFunction {
             }
             // Integer base, positive integer exponent
             if (base instanceof IntegerAtom baseInt && exp instanceof IntegerAtom) {
-                return new IntegerAtom(baseInt.value().pow(expLong));
+                return new IntegerAtom(baseInt.value().pow(Math.toIntExact(expLong)));
             }
             // 0^0 → 1 (common convention)
             return new RealAtom(Math.pow(numericValue(base), numericValue(exp)));

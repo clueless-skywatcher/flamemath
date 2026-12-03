@@ -11,7 +11,7 @@ import io.flamemath.exceptions.FlameArityException;
 import io.flamemath.expr.Compound;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class ExpandFunc implements FlameFunction {
 
@@ -37,9 +37,9 @@ public class ExpandFunc implements FlameFunction {
             Expr base = expandExpr(expr.getChildren().get(0), evaluator);
             Expr exp = expr.getChildren().get(1);
             if (base.isHead("Add") && exp.isInteger() && exp.isPositive()) {
-                FlameInt value = ((IntegerAtom) exp).value();
-                if (value.fitsInLong() && value.toLong() <= Integer.MAX_VALUE) {
-                    return multinomialExpand(base.getChildren(), (int) value.toLong(), evaluator);
+                BigInteger value = ((IntegerAtom) exp).value();
+                if (value.bitLength() < 64 && value.longValueExact() <= Integer.MAX_VALUE) {
+                    return multinomialExpand(base.getChildren(), (int) value.longValueExact(), evaluator);
                 }
             }
             return evaluator.eval(new Compound("Pow", List.of(base, exp)));
@@ -103,7 +103,7 @@ public class ExpandFunc implements FlameFunction {
     private Expr multinomialExpand(List<Expr> terms, int n, FlameValuator evaluator) throws Exception {
         List<Expr> allTerms = new ArrayList<>();
         for (int[] composition : compositions(n, terms.size())) {
-            FlameInt coeff = multinomialCoeff(n, composition);
+            BigInteger coeff = multinomialCoeff(n, composition);
             List<Expr> factors = new ArrayList<>();
             factors.add(new IntegerAtom(coeff));
 
@@ -139,7 +139,7 @@ public class ExpandFunc implements FlameFunction {
         return results;
     }
 
-    private FlameInt multinomialCoeff(int n, int[] exponents) {
+    private BigInteger multinomialCoeff(int n, int[] exponents) {
         return FlameUtils.multinomialCoeff(n, exponents);
     }
 

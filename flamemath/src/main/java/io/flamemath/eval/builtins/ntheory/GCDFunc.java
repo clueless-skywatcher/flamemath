@@ -7,7 +7,7 @@ import io.flamemath.eval.FlameValuator;
 import io.flamemath.exceptions.FlameArityException;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class GCDFunc implements FlameFunction {
 
@@ -28,9 +28,9 @@ public class GCDFunc implements FlameFunction {
             }
         }
 
-        FlameInt gcd = ((IntegerAtom) args.get(0)).value();
+        BigInteger gcd = ((IntegerAtom) args.get(0)).value();
         for (int i = 1; i < args.size(); i++) {
-            FlameInt argInt = ((IntegerAtom) args.get(i)).value();
+            BigInteger argInt = ((IntegerAtom) args.get(i)).value();
             gcd = gcd.gcd(argInt);
         }
 

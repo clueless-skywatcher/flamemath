@@ -2,7 +2,7 @@ package io.flamemath.expr;
 
 import java.util.List;
 
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public record RationalAtom(Expr num, Expr denom) implements Expr {
 
@@ -38,18 +38,18 @@ public record RationalAtom(Expr num, Expr denom) implements Expr {
 
     public Expr reduce() {
         if (num instanceof IntegerAtom numI && denom instanceof IntegerAtom denomI) {
-            FlameInt n = numI.value();
-            FlameInt d = denomI.value();
+            BigInteger n = numI.value();
+            BigInteger d = denomI.value();
 
-            FlameInt gcd = n.gcd(d);
+            BigInteger gcd = n.gcd(d);
             n = n.divide(gcd);
             d = d.divide(gcd);
-            if (d.isNegative()) {
+            if (d.signum() < 0) {
                 n = n.negate();
                 d = d.negate();
             }
 
-            if (d.isOne()) {
+            if (d.equals(BigInteger.ONE)) {
                 return new IntegerAtom(n);
             }
             return new RationalAtom(new IntegerAtom(n), new IntegerAtom(d));

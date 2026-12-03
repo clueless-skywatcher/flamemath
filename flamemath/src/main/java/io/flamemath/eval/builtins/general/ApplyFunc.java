@@ -31,17 +31,36 @@ public class ApplyFunc implements FlameFunction {
             return new Compound(name(), args);
         }
 
+        // If its not a symbol, force evaluation to occur
+        if (!(func instanceof Symbol)) {
+            func = evaluator.eval(func);
+        }
+
         if (func instanceof Symbol s) {
-            return evaluator.eval(new Compound(s.name(), l.exprs()));
+            Expr bound = evaluator.getEnv().get(s);
+            if (bound instanceof Flambda || isOverloadSeq(bound)) {
+                func = bound;
+            } else if (evaluator.getRegistry().has(s.name())) {
+                FlameFunction fn = evaluator.getRegistry().lookup(s.name()).get();
+                if (fn.isFlat()) {
+                    return fn.apply(evaluator.flattenChildren(fn.name(), l.exprs()), evaluator);
+                }
+                return fn.apply(l.exprs(), evaluator);
+            } else if (bound instanceof Symbol alias && !alias.equals(s)) {
+                // Symbol aliased to another symbol (e.g. f = Sin): let the evaluator resolve it
+                return evaluator.eval(new Compound(s.name(), l.exprs()));
+            } else {
+                // Unbound symbol: stay symbolic without re-evaluating the args
+                return new Compound(s.name(), l.exprs());
+            }
         }
 
         if (func instanceof Flambda lambda) {
             return evaluator.applyLambda(lambda, l.exprs());
         }
 
-        if (func instanceof Compound c
-                && c.isHead("Seq")
-                && c.children().stream().allMatch(child -> child instanceof Flambda)) {
+        if (isOverloadSeq(func)) {
+            Compound c = (Compound) func;
             for (Expr child : c.children()) {
                 Flambda lambda = (Flambda) child;
                 if (!lambda.variadic() && lambda.params().size() == l.exprs().size()) {
@@ -58,6 +77,12 @@ public class ApplyFunc implements FlameFunction {
         }
 
         return new Compound(name(), args);
+    }
+
+    private static boolean isOverloadSeq(Expr expr) {
+        return expr instanceof Compound c
+                && c.isHead("Seq")
+                && c.children().stream().allMatch(child -> child instanceof Flambda);
     }
 
     @Override

@@ -32,8 +32,6 @@ public class CanonicalComparator implements Comparator<Expr> {
         switch (rank0) {
             case 0:
                 return Double.compare(numericValue(arg0), numericValue(arg1));
-            case 1:
-                return arg0.toString().compareTo(arg1.toString());
             case 2:
                 Compound c0 = (Compound) arg0;
                 Compound c1 = (Compound) arg1;

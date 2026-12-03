@@ -3,17 +3,17 @@ package io.flamemath.internal.ntheory;
 import java.math.BigInteger;
 import java.util.List;
 
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class NumberTheoryUtils {
     private static final List<Long> MILLER_RABIN_BASES = List.of(
         2L, 3L, 5L, 7L, 11L, 13L, 17L, 19L, 23L, 29L, 31L, 37L
     );
 
-    private static final List<FlameInt> MILLER_RABIN_BASES_FI = List.of(
-        new FlameInt(2), new FlameInt(3), new FlameInt(5), new FlameInt(7),
-        new FlameInt(11), new FlameInt(13), new FlameInt(17), new FlameInt(19),
-        new FlameInt(23), new FlameInt(29), new FlameInt(31), new FlameInt(37)
+    private static final List<BigInteger> MILLER_RABIN_BASES_FI = List.of(
+        BigInteger.valueOf(2), BigInteger.valueOf(3), BigInteger.valueOf(5), BigInteger.valueOf(7),
+        BigInteger.valueOf(11), BigInteger.valueOf(13), BigInteger.valueOf(17), BigInteger.valueOf(19),
+        BigInteger.valueOf(23), BigInteger.valueOf(29), BigInteger.valueOf(31), BigInteger.valueOf(37)
     );
 
     public static boolean millerRabin(long num) {
@@ -54,35 +54,35 @@ public class NumberTheoryUtils {
         return true;
     }
 
-    public static boolean millerRabin(FlameInt num) {
-        if (num.compareTo(FlameInt.ONE) <= 0) return false;
-        if (num.equals(FlameInt.TWO) || num.equals(new FlameInt(3))) return true;
-        if (num.mod(FlameInt.TWO).isZero()) return false;
+    public static boolean millerRabin(BigInteger num) {
+        if (num.compareTo(BigInteger.ONE) <= 0) return false;
+        if (num.equals(BigInteger.TWO) || num.equals(BigInteger.valueOf(3))) return true;
+        if (num.mod(BigInteger.TWO).signum() == 0) return false;
 
-        for (FlameInt base : MILLER_RABIN_BASES_FI) {
+        for (BigInteger base : MILLER_RABIN_BASES_FI) {
             if (num.equals(base)) return true;
         }
 
         // Write num-1 as 2^s * d
-        FlameInt numMinus1 = num.subtract(FlameInt.ONE);
+        BigInteger numMinus1 = num.subtract(BigInteger.ONE);
         long s = 0;
-        FlameInt d = numMinus1;
-        while (!d.isZero() && d.mod(FlameInt.TWO).isZero()) {
+        BigInteger d = numMinus1;
+        while (d.signum() != 0 && d.mod(BigInteger.TWO).signum() == 0) {
             s++;
-            d = d.divide(FlameInt.TWO);
+            d = d.divide(BigInteger.TWO);
         }
 
         int baseI = 0;
         while (baseI < MILLER_RABIN_BASES_FI.size()) {
-            FlameInt a = MILLER_RABIN_BASES_FI.get(baseI);
-            FlameInt x = a.modPow(d, num);
-            if (x.equals(FlameInt.ONE) || x.equals(numMinus1)) {
+            BigInteger a = MILLER_RABIN_BASES_FI.get(baseI);
+            BigInteger x = a.modPow(d, num);
+            if (x.equals(BigInteger.ONE) || x.equals(numMinus1)) {
                 baseI++;
                 continue;
             }
             boolean moveToNext = false;
             for (int r = 1; r < s; r++) {
-                x = x.modPow(FlameInt.TWO, num);
+                x = x.modPow(BigInteger.TWO, num);
                 if (x.equals(numMinus1)) {
                     baseI++;
                     moveToNext = true;

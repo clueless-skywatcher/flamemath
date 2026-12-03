@@ -1,8 +1,6 @@
 package io.flamemath.eval;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import io.flamemath.eval.builtins.arithmetic.ArithmeticRegistry;
 import io.flamemath.eval.builtins.comparison.ComparisonRegistry;
@@ -52,9 +50,9 @@ public class FlameValuator {
             return expr;
         }
 
-        if (expr instanceof ListExpr l) {
+        if (expr instanceof ListExpr(List<Expr> exprs)) {
             List<Expr> finalList = new ArrayList<>();
-            for (var arg : l.exprs()) {
+            for (var arg : exprs) {
                 finalList.add(eval(arg));
             }
             return new ListExpr(finalList);
@@ -63,9 +61,9 @@ public class FlameValuator {
         if (expr instanceof Flambda f)
             return new Flambda(f.params(), f.body(), this.env, f.variadic());
 
-        if (expr instanceof DictExpr d) {
-            java.util.Map<Expr, Expr> evaluated = new java.util.HashMap<>();
-            for (var entry : d.dict().entrySet()) {
+        if (expr instanceof DictExpr(Map<Expr, Expr> dict)) {
+            Map<Expr, Expr> evaluated = new HashMap<>();
+            for (var entry : dict.entrySet()) {
                 Expr key = eval(entry.getKey());
                 Expr value = eval(entry.getValue());
                 evaluated.put(key, value);
@@ -73,8 +71,8 @@ public class FlameValuator {
             return new DictExpr(evaluated);
         }
 
-        if (expr instanceof DictEntryExpr e) {
-            return new DictEntryExpr(eval(e.key()), eval(e.value()));
+        if (expr instanceof DictEntryExpr(Expr key, Expr value1)) {
+            return new DictEntryExpr(eval(key), eval(value1));
         }
 
         Compound comp = (Compound) expr;
@@ -124,10 +122,10 @@ public class FlameValuator {
                         }
                     }
                     throw new FlameArityException(comp.head(), -1, evaluatedArgs.size());
-                } else if (value instanceof Symbol s && registry.has(s.name())) {
-                    FlameFunction fn = registry.lookup(s.name()).get();
+                } else if (value instanceof Symbol(String name) && registry.has(name)) {
+                    FlameFunction fn = registry.lookup(name).get();
                     if (fn.isFlat()) {
-                        evaluatedArgs = flattenChildren(s.name(), evaluatedArgs);
+                        evaluatedArgs = flattenChildren(name, evaluatedArgs);
                     }
                     return fn.apply(evaluatedArgs, this);
                 }
@@ -161,8 +159,7 @@ public class FlameValuator {
         FlameVironment oldEnv = this.env;
         this.env = childEnv;
         try {
-            Expr result = eval(lambda.body());
-            return result;
+            return eval(lambda.body());
         } catch (FlameReturningException r) {
             return r.getExpr();
         } finally {
@@ -170,11 +167,11 @@ public class FlameValuator {
         }
     }
 
-    private List<Expr> flattenChildren(String head, List<Expr> children) {
+    public List<Expr> flattenChildren(String head, List<Expr> children) {
         List<Expr> result = new ArrayList<>();
         for (Expr child : children) {
-            if (child instanceof Compound nested && nested.head().equals(head)) {
-                result.addAll(flattenChildren(head, nested.children()));
+            if (child instanceof Compound(String compHead, List<Expr> compChildren) && compHead.equals(head)) {
+                result.addAll(flattenChildren(compHead, compChildren));
             } else {
                 result.add(child);
             }

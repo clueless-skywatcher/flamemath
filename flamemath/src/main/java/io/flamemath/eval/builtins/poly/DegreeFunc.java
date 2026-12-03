@@ -9,7 +9,7 @@ import io.flamemath.expr.Compound;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.Symbol;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class DegreeFunc implements FlameFunction {
 
@@ -34,25 +34,25 @@ public class DegreeFunc implements FlameFunction {
         return new IntegerAtom(walkDegree(expr, varArg));
     }
 
-    private FlameInt walkDegree(Expr expr, Expr varArg) {
+    private BigInteger walkDegree(Expr expr, Expr varArg) {
         if (expr instanceof Symbol eS && varArg instanceof Symbol vS) {
-            if (eS.equals(vS)) return FlameInt.ONE;
-            return FlameInt.ZERO;
+            if (eS.equals(vS)) return BigInteger.ONE;
+            return BigInteger.ZERO;
         }
-        if (expr.isNumeric()) return FlameInt.ZERO;
+        if (expr.isNumeric()) return BigInteger.ZERO;
         if (expr.isHead("Pow")) {
             Compound pow = (Compound) expr;
             Expr base = pow.children().get(0);
             Expr expo = pow.children().get(1);
 
             if (expo instanceof IntegerAtom i) {
-                return walkDegree(base, varArg).mul(i.value());
+                return walkDegree(base, varArg).multiply(i.value());
             }
-            return FlameInt.ZERO;
+            return BigInteger.ZERO;
         }
         if (expr.isHead("Mul")) {
             Compound mul = (Compound) expr;
-            FlameInt degree = FlameInt.ZERO;
+            BigInteger degree = BigInteger.ZERO;
             for (var c : mul.children()) {
                 degree = degree.add(walkDegree(c, varArg));
             }
@@ -60,9 +60,9 @@ public class DegreeFunc implements FlameFunction {
         }
         if (expr.isHead("Add")) {
             Compound add = (Compound) expr;
-            FlameInt maxValue = FlameInt.ZERO;
+            BigInteger maxValue = BigInteger.ZERO;
             for (var c: add.children()) {
-                FlameInt degree = walkDegree(c, varArg);
+                BigInteger degree = walkDegree(c, varArg);
                 if (degree.compareTo(maxValue) > 0) {
                     maxValue = degree;
                 }
@@ -71,6 +71,6 @@ public class DegreeFunc implements FlameFunction {
             return maxValue;
         }
 
-        return FlameInt.ZERO;
+        return BigInteger.ZERO;
     }
 }

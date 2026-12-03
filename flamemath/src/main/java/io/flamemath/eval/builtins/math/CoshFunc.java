@@ -29,7 +29,7 @@ public class CoshFunc implements FlameFunction {
 
         // Numeric → compute directly
         if (arg instanceof IntegerAtom i) {
-            return toNumericAtom(Math.cosh(i.value().toDouble()));
+            return toNumericAtom(Math.cosh(i.value().doubleValue()));
         }
         if (arg instanceof RealAtom r) {
             return toNumericAtom(Math.cosh(r.value()));

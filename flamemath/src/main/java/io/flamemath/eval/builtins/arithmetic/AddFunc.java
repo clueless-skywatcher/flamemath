@@ -4,7 +4,7 @@ import io.flamemath.eval.FlameFunction;
 import io.flamemath.eval.FlameValuator;
 import io.flamemath.expr.*;
 import io.flamemath.expr.comparators.CanonicalComparator;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 import static io.flamemath.FlameUtils.*;
 
@@ -21,11 +21,11 @@ public class AddFunc implements FlameFunction {
 
     @Override
     public Expr apply(List<Expr> args, FlameValuator evaluator) throws Exception {
-        if (args.size() == 0) {
+        if (args.isEmpty()) {
             return IntegerAtom.ZERO;
         }
         if (args.size() == 1) {
-            return args.get(0);
+            return args.getFirst();
         }
 
         // Decompose all args and check for reals
@@ -49,47 +49,47 @@ public class AddFunc implements FlameFunction {
     }
 
     private Expr applyExact(List<Expr[]> decomposed) {
-        Map<Expr, FlameInt[]> argsToCoeffs = new LinkedHashMap<>();
+        Map<Expr, BigInteger[]> argsToCoeffs = new LinkedHashMap<>();
 
         for (Expr[] pair : decomposed) {
             Expr coeff = pair[0];
             Expr core = pair[1];
 
-            FlameInt num;
-            FlameInt denom;
-            if (coeff instanceof RationalAtom r
-                    && r.num() instanceof IntegerAtom rn
-                    && r.denom() instanceof IntegerAtom rd) {
-                num = rn.value();
-                denom = rd.value();
-            } else if (coeff instanceof IntegerAtom i) {
-                num = i.value();
-                denom = FlameInt.ONE;
+            BigInteger num;
+            BigInteger denom;
+            if (coeff instanceof RationalAtom(Expr num1, Expr denom1)
+                    && num1 instanceof IntegerAtom(BigInteger value)
+                    && denom1 instanceof IntegerAtom(BigInteger value1)) {
+                num = value;
+                denom = value1;
+            } else if (coeff instanceof IntegerAtom(BigInteger value)) {
+                num = value;
+                denom = BigInteger.ONE;
             } else {
-                num = FlameInt.ONE;
-                denom = FlameInt.ONE;
+                num = BigInteger.ONE;
+                denom = BigInteger.ONE;
             }
 
-            FlameInt[] existing = argsToCoeffs.get(core);
+            BigInteger[] existing = argsToCoeffs.get(core);
             if (existing != null) {
                 // a/b + c/d = (a*d + c*b) / (b*d)
-                FlameInt newNum = existing[0].mul(denom).add(num.mul(existing[1]));
-                FlameInt newDenom = existing[1].mul(denom);
-                argsToCoeffs.put(core, new FlameInt[]{newNum, newDenom});
+                BigInteger newNum = existing[0].multiply(denom).add(num.multiply(existing[1]));
+                BigInteger newDenom = existing[1].multiply(denom);
+                argsToCoeffs.put(core, new BigInteger[]{newNum, newDenom});
             } else {
-                argsToCoeffs.put(core, new FlameInt[]{num, denom});
+                argsToCoeffs.put(core, new BigInteger[]{num, denom});
             }
         }
 
         // Extract and remove the pure numeric sum before iterating symbolic terms
-        FlameInt[] numericPair = argsToCoeffs.getOrDefault(IntegerAtom.ONE,
-                new FlameInt[]{FlameInt.ZERO, FlameInt.ONE});
+        BigInteger[] numericPair = argsToCoeffs.getOrDefault(IntegerAtom.ONE,
+                new BigInteger[]{BigInteger.ZERO, BigInteger.ONE});
         argsToCoeffs.remove(IntegerAtom.ONE);
 
         List<Expr> results = new ArrayList<>();
 
         for (var entry : argsToCoeffs.entrySet()) {
-            FlameInt[] nd = entry.getValue();
+            BigInteger[] nd = entry.getValue();
             Expr reduced = new RationalAtom(new IntegerAtom(nd[0]), new IntegerAtom(nd[1])).reduce();
             if (reduced.isZero()) continue;
             Expr core = entry.getKey();
@@ -153,8 +153,8 @@ public class AddFunc implements FlameFunction {
     private Compound buildMul(Expr coeff, Expr core) {
         List<Expr> children = new ArrayList<>();
         children.add(coeff);
-        if (core instanceof Compound comp && comp.head().equals("Mul")) {
-            children.addAll(comp.children());
+        if (core instanceof Compound(String head, List<Expr> children1) && head.equals("Mul")) {
+            children.addAll(children1);
         } else {
             children.add(core);
         }
@@ -165,14 +165,14 @@ public class AddFunc implements FlameFunction {
         if (expr instanceof IntegerAtom || expr instanceof RealAtom || expr instanceof RationalAtom) {
             return List.of(expr, IntegerAtom.ONE);
         }
-        if (expr instanceof Compound comp
-                && comp.head().equals("Mul")
-                && !comp.children().isEmpty()
-                && (comp.children().getFirst() instanceof IntegerAtom
-                    || comp.children().getFirst() instanceof RealAtom 
-                    || comp.children().getFirst() instanceof RationalAtom)) {
-            Expr coeff = comp.children().getFirst();
-            List<Expr> rest = comp.children().subList(1, comp.children().size());
+        if (expr instanceof Compound(String head, List<Expr> children)
+                && head.equals("Mul")
+                && !children.isEmpty()
+                && (children.getFirst() instanceof IntegerAtom
+                    || children.getFirst() instanceof RealAtom
+                    || children.getFirst() instanceof RationalAtom)) {
+            Expr coeff = children.getFirst();
+            List<Expr> rest = children.subList(1, children.size());
             Expr core;
             if (rest.size() == 1) {
                 core = rest.getFirst();

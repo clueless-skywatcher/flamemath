@@ -1,12 +1,12 @@
 package io.flamemath.expr;
 
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
-public record IntegerAtom(FlameInt value) implements Expr, Comparable<IntegerAtom> {
-    public static final IntegerAtom ZERO = new IntegerAtom(FlameInt.ZERO);
-    public static final IntegerAtom ONE = new IntegerAtom(FlameInt.ONE);
-    public static final IntegerAtom MINUS_ONE = new IntegerAtom(FlameInt.MINUS_ONE);
-    public static final IntegerAtom TWO = new IntegerAtom(FlameInt.TWO);
+public record IntegerAtom(BigInteger value) implements Expr, Comparable<IntegerAtom> {
+    public static final IntegerAtom ZERO = new IntegerAtom(BigInteger.ZERO);
+    public static final IntegerAtom ONE = new IntegerAtom(BigInteger.ONE);
+    public static final IntegerAtom MINUS_ONE = new IntegerAtom(BigInteger.ONE.negate());
+    public static final IntegerAtom TWO = new IntegerAtom(BigInteger.TWO);
 
     @Override public boolean isAtomic() { return true; }
 
@@ -16,7 +16,7 @@ public record IntegerAtom(FlameInt value) implements Expr, Comparable<IntegerAto
     }
 
     public IntegerAtom(long v) {
-        this(new FlameInt(v));
+        this(BigInteger.valueOf(v));
     }
 
     @Override

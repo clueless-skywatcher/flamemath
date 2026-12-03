@@ -27,7 +27,7 @@ public class PrimeFunc implements FlameFunction {
             return new Compound(name(), args);
         }
 
-        long n = ((IntegerAtom) arg).value().toLong();
+        long n = ((IntegerAtom) arg).value().longValueExact();
 
         if (n < 1) {
             throw new Exception("Argument must be a positive integer");

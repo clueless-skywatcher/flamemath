@@ -465,4 +465,14 @@ class FlambdaTest {
     void variadicNotLastThrows() {
         assertThrows(Exception.class, () -> fm.execute("F = (a, ...b, c) => b; F(1, 2, 3)"));
     }
+
+    @Test 
+    void callingLambdaDefinition() throws Exception {
+        fm.assertExec("12", """
+        {
+            Adder = (x) => (y) => (x + y);
+            Adder(7)(5)
+        }
+        """);
+    }
 }

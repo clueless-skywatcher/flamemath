@@ -23,7 +23,7 @@ public class AbsFunc implements FlameFunction {
         }
 
         if (args.get(0) instanceof IntegerAtom i) {
-            if (i.value().isNegative())
+            if (i.value().signum() < 0)
                 return new IntegerAtom(i.value().negate());
             return i;
         }

@@ -28,7 +28,7 @@ public class SqrtFunc implements FlameFunction {
 
         // Sqrt(n) → extract largest perfect-square factor
         if (arg instanceof IntegerAtom intArg) {
-            long val = intArg.value().toLong();
+            long val = intArg.value().longValueExact();
             if (val < 0) {
                 return new Compound(name(), args);
             }
@@ -60,7 +60,7 @@ public class SqrtFunc implements FlameFunction {
             List<Expr> symbolicFactors = new ArrayList<>();
             for (Expr child : c.children()) {
                 if (child instanceof IntegerAtom intChild) {
-                    intProduct *= intChild.value().toLong();
+                    intProduct *= intChild.value().longValueExact();
                 } else {
                     symbolicFactors.add(child);
                 }

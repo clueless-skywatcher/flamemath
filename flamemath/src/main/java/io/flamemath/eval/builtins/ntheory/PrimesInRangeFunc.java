@@ -27,8 +27,8 @@ public class PrimesInRangeFunc implements FlameFunction {
             throw new Exception("Arguments should be integers");
         }
 
-        long from = ((IntegerAtom) args.get(0)).value().toLong();
-        long to = ((IntegerAtom) args.get(1)).value().toLong();
+        long from = ((IntegerAtom) args.get(0)).value().longValueExact();
+        long to = ((IntegerAtom) args.get(1)).value().longValueExact();
 
         List<Expr> primes = new ArrayList<>();
 

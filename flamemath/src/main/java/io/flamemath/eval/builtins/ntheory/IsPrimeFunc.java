@@ -8,7 +8,7 @@ import io.flamemath.exceptions.FlameArityException;
 import io.flamemath.expr.BooleanAtom;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 import io.flamemath.internal.ntheory.NumberTheoryUtils;
 
 public class IsPrimeFunc implements FlameFunction {
@@ -26,14 +26,14 @@ public class IsPrimeFunc implements FlameFunction {
             throw new Exception("Argument should be an integer");
         }
 
-        FlameInt value = ((IntegerAtom) args.get(0)).value();
+        BigInteger value = ((IntegerAtom) args.get(0)).value();
 
-        if (value.isNegative() || value.compareTo(FlameInt.ONE) <= 0) {
+        if (value.signum() < 0 || value.compareTo(BigInteger.ONE) <= 0) {
             return new BooleanAtom(false);
         }
 
-        if (value.fitsInLong()) {
-            long longVal = value.toLong();
+        if (value.bitLength() < 64) {
+            long longVal = value.longValueExact();
             if (longVal <= FlameValuator.SIEVE_LIMIT) {
                 return new BooleanAtom(evaluator.getSieve().isPrime((int) longVal));
             }

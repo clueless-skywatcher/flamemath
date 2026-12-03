@@ -42,7 +42,7 @@ public sealed interface Expr
     }
 
     default boolean isNegative() {
-        if (this instanceof IntegerAtom i) return i.value().isNegative();
+        if (this instanceof IntegerAtom i) return i.value().signum() < 0;
         if (this instanceof RealAtom r) return r.value() < 0;
         if (this instanceof RationalAtom rat
                 && rat.num() instanceof IntegerAtom n
