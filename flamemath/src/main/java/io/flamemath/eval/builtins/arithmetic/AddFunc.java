@@ -21,11 +21,11 @@ public class AddFunc implements FlameFunction {
 
     @Override
     public Expr apply(List<Expr> args, FlameValuator evaluator) throws Exception {
-        if (args.size() == 0) {
+        if (args.isEmpty()) {
             return IntegerAtom.ZERO;
         }
         if (args.size() == 1) {
-            return args.get(0);
+            return args.getFirst();
         }
 
         // Decompose all args and check for reals
@@ -57,13 +57,13 @@ public class AddFunc implements FlameFunction {
 
             FlameInt num;
             FlameInt denom;
-            if (coeff instanceof RationalAtom r
-                    && r.num() instanceof IntegerAtom rn
-                    && r.denom() instanceof IntegerAtom rd) {
-                num = rn.value();
-                denom = rd.value();
-            } else if (coeff instanceof IntegerAtom i) {
-                num = i.value();
+            if (coeff instanceof RationalAtom(Expr num1, Expr denom1)
+                    && num1 instanceof IntegerAtom(FlameInt value)
+                    && denom1 instanceof IntegerAtom(FlameInt value1)) {
+                num = value;
+                denom = value1;
+            } else if (coeff instanceof IntegerAtom(FlameInt value)) {
+                num = value;
                 denom = FlameInt.ONE;
             } else {
                 num = FlameInt.ONE;
@@ -153,8 +153,8 @@ public class AddFunc implements FlameFunction {
     private Compound buildMul(Expr coeff, Expr core) {
         List<Expr> children = new ArrayList<>();
         children.add(coeff);
-        if (core instanceof Compound comp && comp.head().equals("Mul")) {
-            children.addAll(comp.children());
+        if (core instanceof Compound(String head, List<Expr> children1) && head.equals("Mul")) {
+            children.addAll(children1);
         } else {
             children.add(core);
         }
@@ -165,14 +165,14 @@ public class AddFunc implements FlameFunction {
         if (expr instanceof IntegerAtom || expr instanceof RealAtom || expr instanceof RationalAtom) {
             return List.of(expr, IntegerAtom.ONE);
         }
-        if (expr instanceof Compound comp
-                && comp.head().equals("Mul")
-                && !comp.children().isEmpty()
-                && (comp.children().getFirst() instanceof IntegerAtom
-                    || comp.children().getFirst() instanceof RealAtom 
-                    || comp.children().getFirst() instanceof RationalAtom)) {
-            Expr coeff = comp.children().getFirst();
-            List<Expr> rest = comp.children().subList(1, comp.children().size());
+        if (expr instanceof Compound(String head, List<Expr> children)
+                && head.equals("Mul")
+                && !children.isEmpty()
+                && (children.getFirst() instanceof IntegerAtom
+                    || children.getFirst() instanceof RealAtom
+                    || children.getFirst() instanceof RationalAtom)) {
+            Expr coeff = children.getFirst();
+            List<Expr> rest = children.subList(1, children.size());
             Expr core;
             if (rest.size() == 1) {
                 core = rest.getFirst();

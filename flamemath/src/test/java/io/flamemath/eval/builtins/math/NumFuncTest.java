@@ -158,13 +158,13 @@ class NumFuncTest {
         var result = (RealAtom) fm.execute("Num(Tan(0))");
         assertEquals(0.0, result.value(), 1e-10);
     }
-
-    @Test
-    @org.junit.jupiter.api.Disabled("Tan(Pi/4) produces unsimplified Mul — Sqrt cancellation not yet implemented")
-    void numTanPiOverFour() throws Exception {
-        var result = fm.execute("Num(Tan(Pi / 4))");
-        assertEquals(1.0, FlameUtils.numericValue(result), 1e-10);
-    }
+//
+//    @Test
+//    @org.junit.jupiter.api.Disabled("Tan(Pi/4) produces unsimplified Mul — Sqrt cancellation not yet implemented")
+//    void numTanPiOverFour() throws Exception {
+//        var result = fm.execute("Num(Tan(Pi / 4))");
+//        assertEquals(1.0, FlameUtils.numericValue(result), 1e-10);
+//    }
 
     // -- Log --
 

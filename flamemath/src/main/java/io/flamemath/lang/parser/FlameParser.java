@@ -66,7 +66,8 @@ public class FlameParser {
         Map.entry(FMTokenType.CARET, 11),
 
         // Indexing — high so expr[i] binds tightly
-        Map.entry(FMTokenType.LBRACKET, 12)
+        Map.entry(FMTokenType.LBRACKET, 12),
+        Map.entry(FMTokenType.LPAREN, 12)
     );
 
     // Right-associative operators use (prec - 1) for the recursive call
@@ -198,6 +199,10 @@ public class FlameParser {
         } else if (operator.type() == FMTokenType.COLON) {
             Expr value = parseExpr(precedenceOf(operator));
             return new DictEntryExpr(left, value);
+        } else if (operator.type() == FMTokenType.LPAREN) {
+            List<Expr> args = parseCommaSeparated(FMTokenType.RPAREN);
+            expect(FMTokenType.RPAREN);
+            return new Compound("Apply", List.of(left, new ListExpr(args)));
         }
         
         int precedence = precedenceOf(operator);

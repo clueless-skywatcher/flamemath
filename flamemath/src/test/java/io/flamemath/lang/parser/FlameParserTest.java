@@ -1,6 +1,8 @@
 package io.flamemath.lang.parser;
 
 import io.flamemath.expr.*;
+import io.flamemath.lang.FMTokenType;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,7 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class FlameParserTest {
 
     private Expr parse(String input) throws Exception {
-        return new FlameParser(input).parse();
+        FlameParser parser = new FlameParser(input);
+        Expr parse = parser.parse();
+        parser.expect(FMTokenType.EOF);
+        return parse;
     }
 
     // Helper to build Compound nodes concisely
@@ -112,7 +117,8 @@ class FlameParserTest {
     void fullPrecedenceChain() throws Exception {
         // 1 + 2 * 3 ^ 4 → Add(1, Mul(2, Pow(3, 4)))
         assertEquals(
-                c("Add", IntegerAtom.ONE, c("Mul", new IntegerAtom(2), c("Pow", new IntegerAtom(3), new IntegerAtom(4)))),
+                c("Add", IntegerAtom.ONE,
+                        c("Mul", new IntegerAtom(2), c("Pow", new IntegerAtom(3), new IntegerAtom(4)))),
                 parse("1 + 2 * 3 ^ 4"));
     }
 
@@ -154,7 +160,7 @@ class FlameParserTest {
 
     @Test
     void unaryMinusPrecedence() throws Exception {
-        // -x ^ 2 → Mul(-1, Pow(x, 2))  because ^ binds tighter
+        // -x ^ 2 → Mul(-1, Pow(x, 2)) because ^ binds tighter
         assertEquals(
                 c("Mul", IntegerAtom.MINUS_ONE, c("Pow", new Symbol("x"), new IntegerAtom(2))),
                 parse("-x ^ 2"));
@@ -229,7 +235,7 @@ class FlameParserTest {
 
     @Test
     void logicalPrecedence() throws Exception {
-        // a || b && c → Or(a, And(b, c))  because && binds tighter than ||
+        // a || b && c → Or(a, And(b, c)) because && binds tighter than ||
         assertEquals(
                 c("Or", new Symbol("a"), c("And", new Symbol("b"), new Symbol("c"))),
                 parse("a || b && c"));
@@ -336,7 +342,8 @@ class FlameParserTest {
     void indexListLiteral() throws Exception {
         // [1, 2, 3][0] → At(ListExpr(1, 2, 3), 0)
         assertEquals(
-                c("At", new ListExpr(List.of(IntegerAtom.ONE, new IntegerAtom(2), new IntegerAtom(3))), IntegerAtom.ZERO),
+                c("At", new ListExpr(List.of(IntegerAtom.ONE, new IntegerAtom(2), new IntegerAtom(3))),
+                        IntegerAtom.ZERO),
                 parse("[1, 2, 3][0]"));
     }
 
@@ -398,7 +405,8 @@ class FlameParserTest {
     void fullExpression() throws Exception {
         // Sin(x + 2) * 3 + 1 → Add(Mul(Sin(Add(x, 2)), 3), 1)
         assertEquals(
-                c("Add", c("Mul", c("Sin", c("Add", new Symbol("x"), new IntegerAtom(2))), new IntegerAtom(3)), IntegerAtom.ONE),
+                c("Add", c("Mul", c("Sin", c("Add", new Symbol("x"), new IntegerAtom(2))), new IntegerAtom(3)),
+                        IntegerAtom.ONE),
                 parse("Sin(x + 2) * 3 + 1"));
     }
 
@@ -520,25 +528,33 @@ class FlameParserTest {
 
     @Test
     void commentBreaksInfixOperator() {
-        // 1 + // 2  →  the "2" is commented out, so "1 +" is a dangling operator
+        // 1 + // 2 → the "2" is commented out, so "1 +" is a dangling operator
         assertThrows(Exception.class, () -> parse("1 + // 2"));
     }
 
     @Test
     void commentBreaksFunctionArgs() {
-        // Add(1, // 2)  →  the "2)" is commented out, so parens are unmatched
+        // Add(1, // 2) → the "2)" is commented out, so parens are unmatched
         assertThrows(Exception.class, () -> parse("Add(1, // 2)"));
     }
 
     @Test
     void commentBreaksListLiteral() {
-        // [1, // 2, 3]  →  the rest of the line is gone, bracket unmatched
+        // [1, // 2, 3] → the rest of the line is gone, bracket unmatched
         assertThrows(Exception.class, () -> parse("[1, // 2, 3]"));
     }
 
     @Test
     void commentBreaksAssignmentRhs() {
-        // x = // 5  →  nothing after =
+        // x = // 5 → nothing after =
         assertThrows(Exception.class, () -> parse("x = // 5"));
+    }
+
+    @Test 
+    void callingAPartialFunction() throws Exception {
+        assertEquals(
+            c("Apply", c("Adder", new IntegerAtom(5)), new ListExpr(List.of(new IntegerAtom(7)))), 
+            parse("Adder(5)(7)")
+        );
     }
 }

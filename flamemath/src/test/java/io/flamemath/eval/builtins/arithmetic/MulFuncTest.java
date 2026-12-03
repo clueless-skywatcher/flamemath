@@ -19,8 +19,7 @@ class MulFuncTest {
 
     @Test
     void zeroArgs() throws Exception {
-        // Note: returns 0, but multiplicative identity should be 1
-        assertEquals(fm.execute("0"), mul.apply(List.of(), null));
+        assertEquals(fm.execute("1"), mul.apply(List.of(), null));
     }
 
     // --- Single args (passthrough) ---

@@ -25,11 +25,11 @@ public class MulFunc implements FlameFunction {
 
     @Override
     public Expr apply(List<Expr> args, FlameValuator evaluator) throws Exception {
-        if (args.size() == 0) {
-            return IntegerAtom.ZERO;
+        if (args.isEmpty()) {
+            return IntegerAtom.ONE;
         }
         if (args.size() == 1) {
-            return args.get(0);
+            return args.getFirst();
         }
 
         // Rationalize: Mul(integers..., RationalAtom...) → RationalAtom
@@ -139,11 +139,11 @@ public class MulFunc implements FlameFunction {
     }
 
     private List<Expr> decomposeMultiplicative(Expr expr) {
-        if (expr instanceof Compound comp
-                && comp.head().equals("Pow")
-                && !comp.children().isEmpty()) {
-            Expr base = comp.children().get(0);
-            Expr exp = comp.children().get(1);
+        if (expr instanceof Compound(String head, List<Expr> children)
+                && head.equals("Pow")
+                && !children.isEmpty()) {
+            Expr base = children.get(0);
+            Expr exp = children.get(1);
             return List.of(base, exp);
         }
         return List.of(expr, IntegerAtom.ONE);
