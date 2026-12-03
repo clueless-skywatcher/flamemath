@@ -12,7 +12,7 @@ import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.RationalAtom;
 import io.flamemath.expr.RealAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class ModFunc implements FlameFunction {
 
@@ -35,13 +35,13 @@ public class ModFunc implements FlameFunction {
                 throw new ArithmeticException("Mod: division by zero");
             }
 
-            // Integer % Integer → use FlameInt.mod() directly
+            // Integer % Integer → use BigInteger.mod() directly
             if (a instanceof IntegerAtom ia && b instanceof IntegerAtom ib) {
-                FlameInt av = ia.value();
-                FlameInt bv = ib.value();
-                FlameInt rem = av.mod(bv);
+                BigInteger av = ia.value();
+                BigInteger bv = ib.value();
+                BigInteger rem = av.mod(bv.abs());
                 // Floor-mod: result sign should match divisor
-                if (!rem.isZero() && (rem.isNegative() != bv.isNegative())) {
+                if (rem.signum() != 0 && rem.signum() != bv.signum()) {
                     rem = rem.add(bv);
                 }
                 return new IntegerAtom(rem);
@@ -52,10 +52,10 @@ public class ModFunc implements FlameFunction {
                     && (b instanceof IntegerAtom || b instanceof RationalAtom)) {
                 RationalAtom ra = RationalAtom.rationalOf(a);
                 RationalAtom rb = RationalAtom.rationalOf(b);
-                long an = ((IntegerAtom) ra.num()).value().toLong();
-                long ad = ((IntegerAtom) ra.denom()).value().toLong();
-                long bn = ((IntegerAtom) rb.num()).value().toLong();
-                long bd = ((IntegerAtom) rb.denom()).value().toLong();
+                long an = ((IntegerAtom) ra.num()).value().longValueExact();
+                long ad = ((IntegerAtom) ra.denom()).value().longValueExact();
+                long bn = ((IntegerAtom) rb.num()).value().longValueExact();
+                long bd = ((IntegerAtom) rb.denom()).value().longValueExact();
 
                 long floor = Math.floorDiv(an * bd, ad * bn);
 

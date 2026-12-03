@@ -9,7 +9,7 @@ import io.flamemath.exceptions.FlameArityException;
 import io.flamemath.expr.Compound;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class MultinomialFunc implements FlameFunction {
 
@@ -31,16 +31,16 @@ public class MultinomialFunc implements FlameFunction {
             }
         }
 
-        FlameInt n = ((IntegerAtom) args.get(0)).value();
+        BigInteger n = ((IntegerAtom) args.get(0)).value();
         int[] exponents = new int[args.size() - 1];
-        FlameInt sum = FlameInt.ZERO;
+        BigInteger sum = BigInteger.ZERO;
 
         for (int i = 1; i < args.size(); i++) {
-            FlameInt val = ((IntegerAtom) args.get(i)).value();
-            if (!val.fitsInLong()) {
+            BigInteger val = ((IntegerAtom) args.get(i)).value();
+            if (val.bitLength() >= 64) {
                 return new Compound(name(), args);
             }
-            exponents[i - 1] = (int) val.toLong();
+            exponents[i - 1] = (int) val.longValueExact();
             sum = sum.add(val);
         }
 
@@ -49,11 +49,11 @@ public class MultinomialFunc implements FlameFunction {
             return new Compound(name(), args);
         }
 
-        if (!n.fitsInLong()) {
+        if (n.bitLength() >= 64) {
             return new Compound(name(), args);
         }
 
-        FlameInt result = FlameUtils.multinomialCoeff((int) n.toLong(), exponents);
+        BigInteger result = FlameUtils.multinomialCoeff((int) n.longValueExact(), exponents);
         return new IntegerAtom(result);
     }
 }

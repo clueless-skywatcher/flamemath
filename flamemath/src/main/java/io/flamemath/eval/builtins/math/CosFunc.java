@@ -48,7 +48,7 @@ public class CosFunc implements FlameFunction {
         Expr arg = args.get(0);
 
         if (arg instanceof IntegerAtom i) {
-            return toNumericAtom(Math.cos(i.value().toDouble()));
+            return toNumericAtom(Math.cos(i.value().doubleValue()));
         }
         if (arg instanceof RealAtom r) {
             return toNumericAtom(Math.cos(r.value()));
@@ -126,12 +126,12 @@ public class CosFunc implements FlameFunction {
                 if (!foundPi && child instanceof Symbol s && s.name().equals("Pi")) {
                     foundPi = true;
                 } else if (child instanceof IntegerAtom i) {
-                    num *= i.value().toLong();
+                    num *= i.value().longValueExact();
                 } else if (child instanceof RationalAtom r
                         && r.num() instanceof IntegerAtom n
                         && r.denom() instanceof IntegerAtom d) {
-                    num *= n.value().toLong();
-                    denom *= d.value().toLong();
+                    num *= n.value().longValueExact();
+                    denom *= d.value().longValueExact();
                 } else {
                     // Non-numeric, non-Pi child — not a rational multiple of Pi
                     return null;

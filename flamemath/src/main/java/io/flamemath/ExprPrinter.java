@@ -12,7 +12,7 @@ import static io.flamemath.FlameUtils.*;
 
 import io.flamemath.expr.BooleanAtom;
 import io.flamemath.expr.comparators.GradedLexComparator;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 import io.flamemath.expr.Compound;
 import io.flamemath.expr.DictExpr;
 import io.flamemath.expr.Expr;
@@ -91,7 +91,7 @@ public class ExprPrinter {
 
     public static String print(Expr expr, int outerPrecedence) {
         switch (expr) {
-            case IntegerAtom(FlameInt fi):
+            case IntegerAtom(BigInteger fi):
                 return fi.toString();
             case RealAtom(double r):
                 return Double.toString(r);
@@ -257,8 +257,8 @@ public class ExprPrinter {
 
     private static boolean isRationalHalf(Expr expr) {
         return expr instanceof RationalAtom r
-                && r.num() instanceof IntegerAtom rn && rn.value().isOne()
-                && r.denom() instanceof IntegerAtom rd && rd.value().equals(new FlameInt(2));
+                && r.num() instanceof IntegerAtom rn && rn.value().equals(BigInteger.ONE)
+                && r.denom() instanceof IntegerAtom rd && rd.value().equals(BigInteger.valueOf(2));
     }
 
     private static String printSqrt(Expr arg) {

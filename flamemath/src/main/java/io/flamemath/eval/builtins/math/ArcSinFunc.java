@@ -12,7 +12,7 @@ import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.RationalAtom;
 import io.flamemath.expr.RealAtom;
 import io.flamemath.expr.Symbol;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 import static io.flamemath.FlameUtils.toNumericAtom;
 import io.flamemath.FlameUtils;
@@ -46,11 +46,11 @@ public class ArcSinFunc implements FlameFunction {
 
         // Numeric → compute directly
         if (arg instanceof IntegerAtom i) {
-            long iv = i.value().toLong();
+            long iv = i.value().longValueExact();
             if (iv < -1 || iv > 1) {
                 throw new ArithmeticException("ArcSin: argument out of range [-1, 1]");
             }
-            return toNumericAtom(Math.asin(i.value().toDouble()));
+            return toNumericAtom(Math.asin(i.value().doubleValue()));
         }
         if (arg instanceof RealAtom r) {
             if (r.value() < -1 || r.value() > 1) {
@@ -75,21 +75,21 @@ public class ArcSinFunc implements FlameFunction {
 
         if (arg instanceof RationalAtom r
                 && r.num() instanceof IntegerAtom rn
-                && rn.value().isNegative()) {
+                && rn.value().signum() < 0) {
             negative = true;
             absArg = new RationalAtom(new IntegerAtom(rn.value().negate()), r.denom());
-        } else if (arg instanceof IntegerAtom i && i.value().isNegative()) {
+        } else if (arg instanceof IntegerAtom i && i.value().signum() < 0) {
             negative = true;
             absArg = new IntegerAtom(i.value().negate());
         } else if (arg instanceof Compound c && c.isHead("Mul")
                 && !c.children().isEmpty()) {
             Expr first = c.children().get(0);
-            if (first instanceof IntegerAtom i && i.value().equals(FlameInt.MINUS_ONE)) {
+            if (first instanceof IntegerAtom i && i.value().equals(BigInteger.ONE.negate())) {
                 negative = true;
                 List<Expr> rest = c.children().subList(1, c.children().size());
                 absArg = rest.size() == 1 ? rest.get(0) : new Compound("Mul", rest);
             } else if (first instanceof RationalAtom r
-                    && r.num() instanceof IntegerAtom rn && rn.value().isNegative()) {
+                    && r.num() instanceof IntegerAtom rn && rn.value().signum() < 0) {
                 // e.g. Mul((-1/2), Pow(2, (1/2))) → negate the rational
                 negative = true;
                 Expr posRational = new RationalAtom(new IntegerAtom(rn.value().negate()), r.denom());
@@ -97,7 +97,7 @@ public class ArcSinFunc implements FlameFunction {
                 newChildren.add(posRational);
                 newChildren.addAll(c.children().subList(1, c.children().size()));
                 absArg = newChildren.size() == 1 ? newChildren.get(0) : new Compound("Mul", newChildren);
-            } else if (first instanceof IntegerAtom i && i.value().isNegative()) {
+            } else if (first instanceof IntegerAtom i && i.value().signum() < 0) {
                 negative = true;
                 List<Expr> newChildren = new java.util.ArrayList<>();
                 newChildren.add(new IntegerAtom(i.value().negate()));
@@ -124,15 +124,15 @@ public class ArcSinFunc implements FlameFunction {
      */
     static String normalizeKey(Expr arg) {
         if (arg instanceof IntegerAtom i) {
-            if (i.value().isZero()) return "0";
-            if (i.value().equals(FlameInt.ONE)) return "1";
+            if (i.value().signum() == 0) return "0";
+            if (i.value().equals(BigInteger.ONE)) return "1";
             return null;
         }
         if (arg instanceof RationalAtom r
                 && r.num() instanceof IntegerAtom rn
                 && r.denom() instanceof IntegerAtom rd) {
-            long n = rn.value().toLong();
-            long d = rd.value().toLong();
+            long n = rn.value().longValueExact();
+            long d = rd.value().longValueExact();
             long gcd = FlameUtils.gcd(Math.abs(n), Math.abs(d));
             n /= gcd;
             d /= gcd;
@@ -145,8 +145,8 @@ public class ArcSinFunc implements FlameFunction {
             Expr first = c.children().get(0);
             Expr second = c.children().get(1);
             if (first instanceof RationalAtom r
-                    && r.num() instanceof IntegerAtom rn && rn.value().equals(FlameInt.ONE)
-                    && r.denom() instanceof IntegerAtom rd && rd.value().toLong() == 2
+                    && r.num() instanceof IntegerAtom rn && rn.value().equals(BigInteger.ONE)
+                    && r.denom() instanceof IntegerAtom rd && rd.value().longValueExact() == 2
                     && isSqrt(second) >= 0) {
                 long base = isSqrt(second);
                 if (base == 2) return "Sqrt(2)/2";
@@ -166,15 +166,15 @@ public class ArcSinFunc implements FlameFunction {
                 Expr exp = c.children().get(1);
                 if (base instanceof IntegerAtom bi
                         && exp instanceof RationalAtom r
-                        && r.num() instanceof IntegerAtom rn && rn.value().equals(FlameInt.ONE)
-                        && r.denom() instanceof IntegerAtom rd && rd.value().toLong() == 2) {
-                    return bi.value().toLong();
+                        && r.num() instanceof IntegerAtom rn && rn.value().equals(BigInteger.ONE)
+                        && r.denom() instanceof IntegerAtom rd && rd.value().longValueExact() == 2) {
+                    return bi.value().longValueExact();
                 }
             }
         }
         if (expr instanceof Compound c && c.isHead("Sqrt") && c.children().size() == 1
                 && c.children().get(0) instanceof IntegerAtom si) {
-            return si.value().toLong();
+            return si.value().longValueExact();
         }
         return -1;
     }

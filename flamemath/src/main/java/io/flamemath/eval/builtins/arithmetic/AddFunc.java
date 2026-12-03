@@ -4,7 +4,7 @@ import io.flamemath.eval.FlameFunction;
 import io.flamemath.eval.FlameValuator;
 import io.flamemath.expr.*;
 import io.flamemath.expr.comparators.CanonicalComparator;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 import static io.flamemath.FlameUtils.*;
 
@@ -49,47 +49,47 @@ public class AddFunc implements FlameFunction {
     }
 
     private Expr applyExact(List<Expr[]> decomposed) {
-        Map<Expr, FlameInt[]> argsToCoeffs = new LinkedHashMap<>();
+        Map<Expr, BigInteger[]> argsToCoeffs = new LinkedHashMap<>();
 
         for (Expr[] pair : decomposed) {
             Expr coeff = pair[0];
             Expr core = pair[1];
 
-            FlameInt num;
-            FlameInt denom;
+            BigInteger num;
+            BigInteger denom;
             if (coeff instanceof RationalAtom(Expr num1, Expr denom1)
-                    && num1 instanceof IntegerAtom(FlameInt value)
-                    && denom1 instanceof IntegerAtom(FlameInt value1)) {
+                    && num1 instanceof IntegerAtom(BigInteger value)
+                    && denom1 instanceof IntegerAtom(BigInteger value1)) {
                 num = value;
                 denom = value1;
-            } else if (coeff instanceof IntegerAtom(FlameInt value)) {
+            } else if (coeff instanceof IntegerAtom(BigInteger value)) {
                 num = value;
-                denom = FlameInt.ONE;
+                denom = BigInteger.ONE;
             } else {
-                num = FlameInt.ONE;
-                denom = FlameInt.ONE;
+                num = BigInteger.ONE;
+                denom = BigInteger.ONE;
             }
 
-            FlameInt[] existing = argsToCoeffs.get(core);
+            BigInteger[] existing = argsToCoeffs.get(core);
             if (existing != null) {
                 // a/b + c/d = (a*d + c*b) / (b*d)
-                FlameInt newNum = existing[0].mul(denom).add(num.mul(existing[1]));
-                FlameInt newDenom = existing[1].mul(denom);
-                argsToCoeffs.put(core, new FlameInt[]{newNum, newDenom});
+                BigInteger newNum = existing[0].multiply(denom).add(num.multiply(existing[1]));
+                BigInteger newDenom = existing[1].multiply(denom);
+                argsToCoeffs.put(core, new BigInteger[]{newNum, newDenom});
             } else {
-                argsToCoeffs.put(core, new FlameInt[]{num, denom});
+                argsToCoeffs.put(core, new BigInteger[]{num, denom});
             }
         }
 
         // Extract and remove the pure numeric sum before iterating symbolic terms
-        FlameInt[] numericPair = argsToCoeffs.getOrDefault(IntegerAtom.ONE,
-                new FlameInt[]{FlameInt.ZERO, FlameInt.ONE});
+        BigInteger[] numericPair = argsToCoeffs.getOrDefault(IntegerAtom.ONE,
+                new BigInteger[]{BigInteger.ZERO, BigInteger.ONE});
         argsToCoeffs.remove(IntegerAtom.ONE);
 
         List<Expr> results = new ArrayList<>();
 
         for (var entry : argsToCoeffs.entrySet()) {
-            FlameInt[] nd = entry.getValue();
+            BigInteger[] nd = entry.getValue();
             Expr reduced = new RationalAtom(new IntegerAtom(nd[0]), new IntegerAtom(nd[1])).reduce();
             if (reduced.isZero()) continue;
             Expr core = entry.getKey();

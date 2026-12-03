@@ -86,9 +86,9 @@ public class GradedLexComparator implements Comparator<Expr> {
                 && c.children().get(0) instanceof Symbol s
                 && c.children().get(1) instanceof IntegerAtom ia
                 && ia.value().signum() > 0
-                && ia.value().fitsInLong()) {
+                && ia.value().bitLength() < 64) {
             int idx = vars.indexOf(s);
-            if (idx >= 0) vec[idx] = (int) ia.value().toLong();
+            if (idx >= 0) vec[idx] = (int) ia.value().longValueExact();
         } else if (term instanceof Compound c && c.head().equals("Mul")) {
             for (Expr child : c.children()) {
                 if (!child.isNumeric()) {

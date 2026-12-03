@@ -4,18 +4,18 @@ import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.RationalAtom;
 import io.flamemath.expr.RealAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class FlameUtils {
     public static double numericValue(Expr expr) throws IllegalArgumentException {
         if (expr instanceof IntegerAtom integer) {
-            return integer.value().toDouble();
+            return integer.value().doubleValue();
         } else if (expr instanceof RealAtom real) {
             return real.value();
         } else if (expr instanceof RationalAtom r
                 && r.num() instanceof IntegerAtom n
                 && r.denom() instanceof IntegerAtom d) {
-            return n.value().toDouble() / d.value().toDouble();
+            return n.value().doubleValue() / d.value().doubleValue();
         }
         throw new IllegalArgumentException("Wrong argument type for numeric conversion: " + expr.head());
     }
@@ -45,7 +45,7 @@ public class FlameUtils {
     }
 
     public static boolean isNegativeNumeric(Expr expr) {
-        if (expr instanceof IntegerAtom integer) return integer.value().isNegative();
+        if (expr instanceof IntegerAtom integer) return integer.value().signum() < 0;
         if (expr instanceof RealAtom real) return real.value() < 0;
         return false;
     }
@@ -78,26 +78,26 @@ public class FlameUtils {
     /**
      * Compute the multinomial coefficient n! / (e1! * e2! * ... * ek!).
      *
-     * Uses FlameInt arithmetic for arbitrary precision.
+     * Uses BigInteger arithmetic for arbitrary precision.
      * Assumes all exponents are non-negative and sum to n.
      *
      * @param n         the total
      * @param exponents array of non-negative integers summing to n
-     * @return the multinomial coefficient as a FlameInt
+     * @return the multinomial coefficient as a BigInteger
      */
-    public static FlameInt multinomialCoeff(int n, int[] exponents) {
-        FlameInt nFactorial = factorial(n);
-        FlameInt denominator = FlameInt.ONE;
+    public static BigInteger multinomialCoeff(int n, int[] exponents) {
+        BigInteger nFactorial = factorial(n);
+        BigInteger denominator = BigInteger.ONE;
         for (int e : exponents) {
-            denominator = denominator.mul(factorial(e));
+            denominator = denominator.multiply(factorial(e));
         }
         return nFactorial.divide(denominator);
     }
 
-    public static FlameInt factorial(int n) {
-        FlameInt result = FlameInt.ONE;
+    public static BigInteger factorial(int n) {
+        BigInteger result = BigInteger.ONE;
         for (int i = 2; i <= n; i++) {
-            result = result.mul(new FlameInt(i));
+            result = result.multiply(BigInteger.valueOf(i));
         }
         return result;
     }

@@ -47,7 +47,7 @@ public class NumFunc implements FlameFunction {
 
         // Integer → convert to RealAtom
         if (arg instanceof IntegerAtom i) {
-            return new RealAtom(i.value().toDouble());
+            return new RealAtom(i.value().doubleValue());
         }
 
         // RationalAtom → convert to RealAtom

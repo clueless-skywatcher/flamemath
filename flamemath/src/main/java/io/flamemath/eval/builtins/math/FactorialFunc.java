@@ -9,7 +9,7 @@ import io.flamemath.exceptions.FlameArityException;
 import io.flamemath.expr.Compound;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class FactorialFunc implements FlameFunction {
 
@@ -30,15 +30,15 @@ public class FactorialFunc implements FlameFunction {
             return new Compound(name(), args);
         }
 
-        FlameInt n = intArg.value();
-        if (n.isNegative()) {
+        BigInteger n = intArg.value();
+        if (n.signum() < 0) {
             return new Compound(name(), args);
         }
 
-        if (!n.fitsInLong()) {
+        if (n.bitLength() >= 64) {
             return new Compound(name(), args);
         }
 
-        return new IntegerAtom(FlameUtils.factorial((int) n.toLong()));
+        return new IntegerAtom(FlameUtils.factorial((int) n.longValueExact()));
     }
 }

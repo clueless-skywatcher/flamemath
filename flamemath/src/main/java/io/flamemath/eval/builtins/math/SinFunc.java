@@ -47,7 +47,7 @@ public class SinFunc implements FlameFunction {
 
         // Numeric → compute directly
         if (arg instanceof IntegerAtom i) {
-            return toNumericAtom(Math.sin(i.value().toDouble()));
+            return toNumericAtom(Math.sin(i.value().doubleValue()));
         }
         if (arg instanceof RealAtom r) {
             return toNumericAtom(Math.sin(r.value()));

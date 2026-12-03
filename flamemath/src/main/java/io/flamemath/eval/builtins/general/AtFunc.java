@@ -26,7 +26,7 @@ public class AtFunc implements FlameFunction {
         if (args.get(0) instanceof ListExpr l) {
             Expr index = args.get(1);
             if (index instanceof IntegerAtom i) {
-                long iv = i.value().toLong();
+                long iv = i.value().longValueExact();
                 int idx = (int) (iv >= 0 ? iv : l.exprs().size() + iv);
                 try {
                     return l.exprs().get(idx);

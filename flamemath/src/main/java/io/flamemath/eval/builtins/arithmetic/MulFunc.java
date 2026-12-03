@@ -15,7 +15,7 @@ import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.RationalAtom;
 import io.flamemath.expr.RealAtom;
 import io.flamemath.expr.comparators.CanonicalComparator;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class MulFunc implements FlameFunction {
     @Override
@@ -33,19 +33,19 @@ public class MulFunc implements FlameFunction {
         }
 
         // Rationalize: Mul(integers..., RationalAtom...) → RationalAtom
-        FlameInt numerator = FlameInt.ONE;
-        FlameInt denominator = FlameInt.ONE;
+        BigInteger numerator = BigInteger.ONE;
+        BigInteger denominator = BigInteger.ONE;
         boolean isRational = true;
         boolean hasRational = false;
 
         for (Expr arg : args) {
             if (arg instanceof IntegerAtom i) {
-                numerator = numerator.mul(i.value());
+                numerator = numerator.multiply(i.value());
             } else if (arg instanceof RationalAtom r
                     && r.num() instanceof IntegerAtom rNum
                     && r.denom() instanceof IntegerAtom rDenom) {
-                numerator = numerator.mul(rNum.value());
-                denominator = denominator.mul(rDenom.value());
+                numerator = numerator.multiply(rNum.value());
+                denominator = denominator.multiply(rDenom.value());
                 hasRational = true;
             } else {
                 isRational = false;
@@ -59,8 +59,8 @@ public class MulFunc implements FlameFunction {
 
         boolean hasReal = false;
         boolean hasRatCoeff = false;
-        FlameInt intNum = FlameInt.ONE;
-        FlameInt intDenom = FlameInt.ONE;
+        BigInteger intNum = BigInteger.ONE;
+        BigInteger intDenom = BigInteger.ONE;
         double realProduct = 1.0;
 
         List<Expr> results = new ArrayList<>();
@@ -90,10 +90,10 @@ public class MulFunc implements FlameFunction {
                         && r.num() instanceof IntegerAtom rn
                         && r.denom() instanceof IntegerAtom rd) {
                     hasRatCoeff = true;
-                    intNum = intNum.mul(rn.value());
-                    intDenom = intDenom.mul(rd.value());
+                    intNum = intNum.multiply(rn.value());
+                    intDenom = intDenom.multiply(rd.value());
                 } else if (a instanceof IntegerAtom ia) {
-                    intNum = intNum.mul(ia.value());
+                    intNum = intNum.multiply(ia.value());
                 }
             }
         }
@@ -111,7 +111,7 @@ public class MulFunc implements FlameFunction {
             }
         }
 
-        double numericProduct = hasReal ? realProduct * (intNum.toDouble() / intDenom.toDouble()) : 0;
+        double numericProduct = hasReal ? realProduct * (intNum.doubleValue() / intDenom.doubleValue()) : 0;
 
         if (hasReal) {
             if (numericProduct != 1 || results.isEmpty()) {

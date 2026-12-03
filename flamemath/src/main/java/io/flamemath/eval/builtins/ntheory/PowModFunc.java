@@ -7,7 +7,7 @@ import io.flamemath.eval.FlameValuator;
 import io.flamemath.exceptions.FlameArityException;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.IntegerAtom;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 
 public class PowModFunc implements FlameFunction {
 
@@ -28,14 +28,18 @@ public class PowModFunc implements FlameFunction {
             }
         }
 
-        FlameInt base = ((IntegerAtom) args.get(0)).value();
-        FlameInt exp = ((IntegerAtom) args.get(1)).value();
-        FlameInt mod = ((IntegerAtom) args.get(2)).value();
+        BigInteger base = ((IntegerAtom) args.get(0)).value();
+        BigInteger exp = ((IntegerAtom) args.get(1)).value();
+        BigInteger mod = ((IntegerAtom) args.get(2)).value();
 
-        if (mod.isZero()) {
+        if (mod.signum() == 0) {
             throw new ArithmeticException("Modulus cannot be zero");
         }
 
-        return new IntegerAtom(base.modPow(exp, mod));
+        if (exp.signum() < 0) {
+            throw new ArithmeticException("Negative exponent in modPow");
+        }
+
+        return new IntegerAtom(base.modPow(exp, mod.abs()));
     }
 }

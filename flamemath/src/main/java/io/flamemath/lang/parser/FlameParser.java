@@ -19,7 +19,7 @@ import io.flamemath.expr.RealAtom;
 import io.flamemath.expr.StringAtom;
 import io.flamemath.expr.Symbol;
 import io.flamemath.expr.VariadicArgument;
-import io.flamemath.internal.math.FlameInt;
+import java.math.BigInteger;
 import io.flamemath.lang.FMToken;
 import io.flamemath.lang.FMTokenType;
 import io.flamemath.lang.lexer.FMLexer;
@@ -240,7 +240,7 @@ public class FlameParser {
                     yield new Symbol(name);
                 }
             }
-            case INTEGER -> new IntegerAtom(new FlameInt(token.value()));
+            case INTEGER -> new IntegerAtom(new BigInteger(token.value()));
             case REAL -> new RealAtom(Double.parseDouble(token.value()));
             case STRING -> new StringAtom(token.value());
             case LPAREN -> {
