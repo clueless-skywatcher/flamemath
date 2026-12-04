@@ -15,6 +15,7 @@ import io.flamemath.expr.Expr;
 import io.flamemath.expr.Flambda;
 import io.flamemath.expr.IntegerAtom;
 import io.flamemath.expr.ListExpr;
+import io.flamemath.expr.NullExpr;
 import io.flamemath.expr.RealAtom;
 import io.flamemath.expr.StringAtom;
 import io.flamemath.expr.Symbol;
@@ -236,6 +237,8 @@ public class FlameParser {
                     yield BooleanAtom.TRUE;
                 } else if (name.equals("False")) {
                     yield BooleanAtom.FALSE;
+                } else if (name.equals("Null")) {
+                    yield NullExpr.INSTANCE;
                 } else {
                     yield new Symbol(name);
                 }
@@ -267,12 +270,13 @@ public class FlameParser {
                     expect(FMTokenType.FAT_ARROW);
                     Expr body = parseExpr(1);
                     yield new Flambda(symbols, body, new FlameVironment(), variadic);
-                } else if (params.size() == 1) {
+                } 
+                else if (params.size() == 1) {
                     yield params.get(0);
                 } else if (params.size() > 1) {
-                    throw new Exception("Parsing error for Lambda");
+                    throw new Exception("Parsing error: Multiple expressions in parenthesis");
                 } else {
-                    throw new Exception("Unexpected empty parentheses");
+                    throw new Exception("Parsing error: Unexpected bare empty parentheses");
                 }
             }
             case LBRACKET -> {
@@ -339,6 +343,9 @@ public class FlameParser {
         while (peek().type() == FMTokenType.COMMA) {
             advance();
             items.add(parseExpr(0));
+            if (peek().type() == closer) {
+                break;
+            }
         }
 
         return items;

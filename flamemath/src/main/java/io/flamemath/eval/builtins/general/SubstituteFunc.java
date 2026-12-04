@@ -23,7 +23,7 @@ public class SubstituteFunc implements FlameFunction {
             throw FlameArityException.atLeast(name(), 3, args.size());
         }
         if (args.size() % 2 == 0) {
-            throw new Exception("Substitute requires an odd number of arguments (expr, symbol, value, ...)");
+            throw new Exception("Substitute requires an odd number of arguments (expr, symbol1, value1, symbol2, value2, ...)");
         }
 
         Map<Symbol, Expr> oldValueMap = new HashMap<>();

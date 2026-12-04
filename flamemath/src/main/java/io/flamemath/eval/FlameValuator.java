@@ -22,7 +22,6 @@ import io.flamemath.expr.DictExpr;
 import io.flamemath.expr.Expr;
 import io.flamemath.expr.Flambda;
 import io.flamemath.expr.ListExpr;
-import io.flamemath.expr.NullExpr;
 import io.flamemath.expr.Symbol;
 import io.flamemath.internal.ntheory.PrimeSieve;
 
@@ -40,8 +39,6 @@ public class FlameValuator {
         init();
 
         if (expr instanceof Symbol s) {
-            if (s.name().equals("Null"))
-                return NullExpr.INSTANCE;
             if (env.has(s))
                 return env.get(s);
         }
